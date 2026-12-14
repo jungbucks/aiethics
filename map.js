@@ -68,11 +68,13 @@ function drawCity(narrow) {
       +lamp(160,293)+lamp(517,293)+lamp(700,293)+lamp(1054,293)+lamp(282,539)+lamp(912,538);
   }
   const car=(x,y,c)=>g(x,y,narrow?.63:.9,box(-16,-6,34,17,shade,6)+box(-17,-9,34,16,c,6)+box(-9,-8,18,10,ink,4)+box(-5,-10,10,12,c,3)+box(12,-7,3,4,cream,1));
-  function drive(x,y,color,start,end) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return car(x,y,color);
-    return '<g>'+car(0,y,color)+'<animateTransform attributeName="transform" type="translate" from="'+start+' 0" to="'+end+' 0" dur="4.6s" fill="freeze"/></g>';
-  }
-  layers+=narrow?car(166,274,'#ffac2c')+car(262,496,'#f76558')+drive(180,707,cream,80,270):car(321,321,'#ff9147')+car(879,321,cream)+car(579,571,'#fa765c')+drive(670,78,'#ffc33f',355,925);
+  // Follow the road geometry itself. Equal speeds keep the cars apart through each bend.
+  const fleet=narrow?['#ffac2c',cream,'#f76558']:['#ffc33f',cream,'#fa765c','#ff9147'];
+  const lap=narrow?36:44;
+  fleet.forEach((color,i)=>{
+    const offset=lap*(i+.35)/fleet.length;
+    layers+='<g class="car" style="offset-path:path(\''+loop+'\');animation-duration:'+lap+'s;animation-delay:-'+offset+'s">'+car(0,0,color)+'</g>';
+  });
   const boat=(x,y,s)=>g(x,y,s,oval(2,4,27,7,'#178bad66')+path('M-23 -4H22L13 6H-13Z',cream)+path('M-2 -43V-9H-21Z','#ff7651')+path('M2 -33V-9H19Z','white'));
   const buoy=(x,y)=>g(x,y,.85,oval(1,3,10,4,'#2280ad88')+oval(0,-2,6,7,'#f85b48')+box(-6,-3,12,3,cream)+box(-1,-14,2,7,ink));
   layers+=narrow?boat(38,764,.73)+buoy(430,60):boat(66,90,1.05)+boat(1173,558,1.04)+boat(92,617,.8)+buoy(32,372)+buoy(1178,199);
